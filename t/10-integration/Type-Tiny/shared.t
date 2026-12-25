@@ -2,6 +2,7 @@ use Test2::V0;
 use Test2::Require::Module 'Type::Tiny', '2.000000';
 
 use Scalar::Util qw(refaddr weaken);
+use Type::Coercion;
 use Type::Tiny;
 use Types::Common qw(Enum Int Num Str StrLength);
 
@@ -43,6 +44,27 @@ subtest 'The copy behaves as the original' => sub {
     # The original is destroyed as soon as it is stored
     my $Floor = store(Floor => Int->where(sub { $_ > 0 })->plus_coercions(Num, sub { int $_ }));
     is $Floor->coerce(2.5), 2;
+};
+
+subtest 'A recursive type referring to itself weakly' => sub {
+    my $nested = do {
+        my $self;
+        my $type = Type::Tiny->new(
+            constraint => sub { !ref $_ || ref $_ eq 'ARRAY' && !grep { !$self->check($_) } @$_ },
+        );
+        weaken($self = $type);
+        store(Nested => $type);
+    };
+
+    ok $nested->check([1, [2, []]]);
+    ok !$nested->check([1, [{}]]);
+};
+
+subtest 'A coercion without a type' => sub {
+    my $coercion = Type::Coercion->new(type_coercion_map => [ Str, sub { length $_ } ]);
+    my $length   = Type::Tiny->new(parent => Int, coercion => $coercion);
+    is $length->coerce('123'), 3;
+    is store(Length => $length)->coerce('123'), 3;
 };
 
 subtest 'The copy has its own coercion' => sub {

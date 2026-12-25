@@ -98,7 +98,8 @@ sub _copy_typetiny {
     # A new type is registered in Type::Tiny with an id of its own.
     my $copy = Type::Tiny->new;
 
-    %$copy = (%$type, uniq => $copy->{uniq}, name => $name);
+    # The original has to live as long as the copy: a recursive type can refer to itself weakly.
+    %$copy = (%$type, uniq => $copy->{uniq}, name => $name, kura_original => $type);
 
     # Forget what the original has cached with its id or its name.
     delete @{$copy}{@TYPETINY_CACHES};
@@ -110,8 +111,9 @@ sub _copy_typetiny {
     bless $copy, ref $type;
     $types->{ overload::StrVal($copy) } = $entry if $entry;
 
-    # A coercion refers to its type.
-    if (my $coercion = $copy->{coercion}) {
+    # A coercion usually refers to its type, but it does not have to.
+    my $coercion = $copy->{coercion};
+    if ($coercion && $coercion->has_type_constraint) {
         my %args = %$coercion;
         delete @args{qw(_overload_coderef compiled_coercion moose_coercion)};
         $copy->{coercion} = (ref $coercion)->new(%args, type_constraint => $copy);
