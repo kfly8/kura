@@ -24,6 +24,7 @@ my @TYPETINY_CACHES = qw(
     _default_message
     _overload_coderef
     _overload_coderef_no_rebuild
+    _util
     complementary_type
     moose_type
     mouse_type

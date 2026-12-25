@@ -41,7 +41,7 @@ subtest 'The copy behaves as the original' => sub {
     isa_ok $Color, 'Type::Tiny::Enum';
     is $Color->values, ['red', 'green'];
 
-    # The original is destroyed as soon as it is stored
+    # Nothing but the copy refers to the original
     my $Floor = store(Floor => Int->where(sub { $_ > 0 })->plus_coercions(Num, sub { int $_ }));
     is $Floor->coerce(2.5), 2;
 };
@@ -71,6 +71,8 @@ subtest 'A coercion referring to another type, or to none' => sub {
 
 subtest 'The copy has its own coercion' => sub {
     my $positive = Int->where(sub { $_ > 0 })->plus_coercions(Num, sub { int $_ });
+    is [ $positive->map(2.5) ], [2];
+
     my $Positive = store(Positive => $positive);
 
     is $Positive->coerce(2.5), 2;
@@ -78,7 +80,9 @@ subtest 'The copy has its own coercion' => sub {
 
     $Positive->coercion->i_really_want_to_unfreeze->add_type_coercions(Str, sub { length $_ });
     is $Positive->coerce('abc'), 3;
+    is [ $Positive->map('abc') ], [3];
     is $positive->coerce('abc'), 'abc', 'The original is not changed';
+    is [ $positive->map('abc') ], ['abc'], 'The original is not changed';
 };
 
 subtest 'Type::Tiny and Moo know both the original and the copy' => sub {
