@@ -1,74 +1,14 @@
 name: test
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
+  workflow_call: # by release.yml
+permissions:
+  contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        perl:
-          [
-            "5.44",
-            "5.42",
-            "5.40",
-            "5.38",
-            "5.36",
-            "5.34",
-            "5.32",
-            "5.30",
-            "5.28",
-            "5.26",
-            "5.24",
-          ]
-        include:
-          - perl: 5.42
-            coverage: true
-            integration: true
-          - perl: 5.40
-            integration: true
-
-    name: Perl ${{ matrix.perl }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Setup perl
-        uses: shogo82148/actions-setup-perl@v1
-        with:
-          perl-version: ${{ matrix.perl }}
-
-      - name: Install dependencies
-        run: cpm install -g --with-all
-
-      - name: Install Test2::Tools::FastCheck
-        if: ${{ matrix.perl >= 5.36 }}
-        run: cpm install -g Test2::Tools::FastCheck
-
-      - name: Install dependencies for integration tests
-        if: ${{ matrix.integration }}
-        run: |
-          cpm install -g Data::Checks
-          cpm install -g Type::Tiny
-          cpm install -g Moose
-          cpm install -g Mouse
-          cpm install -g Moo
-          cpm install -g Specio
-          cpm install -g MooseX::Types
-          cpm install -g Exporter::Tiny
-          cpm install -g Valiant
-          cpm install -g Poz
-          cpm install -g Data::Validator
-
-      - run: perl Build.PL
-      - run: ./Build
-      - run: ./Build test
-
-      - name: Run coverage
-        if: ${{ matrix.coverage }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          cpm install -g Devel::Cover::Report::Coveralls
-          cover -test -report coveralls -ignore_re '^/opt'
+  test:
+    uses: kfly8/cpan-workflows/.github/workflows/test.yml@ca16972791e8de31dee004e11277a9aacb2aaa44 # v1.0.0
+    with:
+      coverage: true
+      integration-modules: Data::Checks Type::Tiny Moose Mouse Moo Specio MooseX::Types Exporter::Tiny Valiant Poz Data::Validator
