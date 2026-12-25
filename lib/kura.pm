@@ -19,6 +19,16 @@ my @ALLOWED_CONSTRAINT_CLASSES = qw(
     Poz::Types
 );
 
+# What a Type::Tiny object builds when it is needed, from its id or its name.
+my @TYPETINY_CACHES = qw(
+    _default_message
+    _overload_coderef
+    _overload_coderef_no_rebuild
+    complementary_type
+    moose_type
+    mouse_type
+);
+
 sub import {
     my $pkg = shift;
     my $caller = caller;
@@ -88,11 +98,10 @@ sub _copy_typetiny {
     # A new type is registered in Type::Tiny with an id of its own.
     my $copy = Type::Tiny->new;
 
-    # The original has to live as long as the copy, because its coercion refers to it weakly.
-    %$copy = (%$type, uniq => $copy->{uniq}, name => $name, kura_original => $type);
+    %$copy = (%$type, uniq => $copy->{uniq}, name => $name);
 
-    # Forget what the original has cached with its id and with the default name.
-    delete @{$copy}{qw(_overload_coderef _overload_coderef_no_rebuild _default_message)};
+    # Forget what the original has cached with its id or its name.
+    delete @{$copy}{@TYPETINY_CACHES};
     delete $copy->{display_name} if ($copy->{display_name} // '') eq '__ANON__';
 
     # Moo finds the registered types by class and address, so register the copy again under its class.
@@ -100,6 +109,13 @@ sub _copy_typetiny {
     my $entry = delete $types->{ overload::StrVal($copy) };
     bless $copy, ref $type;
     $types->{ overload::StrVal($copy) } = $entry if $entry;
+
+    # A coercion refers to its type.
+    if (my $coercion = $copy->{coercion}) {
+        my %args = %$coercion;
+        delete @args{qw(_overload_coderef compiled_coercion moose_coercion)};
+        $copy->{coercion} = (ref $coercion)->new(%args, type_constraint => $copy);
+    }
 
     return $copy;
 }

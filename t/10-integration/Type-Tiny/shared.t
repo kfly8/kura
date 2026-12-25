@@ -3,7 +3,7 @@ use Test2::Require::Module 'Type::Tiny', '2.000000';
 
 use Scalar::Util qw(refaddr weaken);
 use Type::Tiny;
-use Types::Common qw(Enum Int Num StrLength);
+use Types::Common qw(Enum Int Num Str StrLength);
 
 use kura ();
 
@@ -45,6 +45,18 @@ subtest 'The copy behaves as the original' => sub {
     is $Floor->coerce(2.5), 2;
 };
 
+subtest 'The copy has its own coercion' => sub {
+    my $positive = Int->where(sub { $_ > 0 })->plus_coercions(Num, sub { int $_ });
+    my $Positive = store(Positive => $positive);
+
+    is $Positive->coerce(2.5), 2;
+    is dies { $Positive->assert_coerce(-2.5) }->type->name, 'Positive';
+
+    $Positive->coercion->i_really_want_to_unfreeze->add_type_coercions(Str, sub { length $_ });
+    is $Positive->coerce('abc'), 3;
+    is $positive->coerce('abc'), 'abc', 'The original is not changed';
+};
+
 subtest 'Type::Tiny and Moo know both the original and the copy' => sub {
     for my $type (Int->where(sub { $_ % 2 == 0 }), Enum['blue', 'green']) {
         my $count = keys %Moo::HandleMoose::TYPE_MAP;
@@ -65,9 +77,12 @@ subtest 'What the original has cached is not given to the copy' => sub {
     is $even->display_name, '__ANON__';
     is $even->(2), 2;
     unlike $even->validate(1), qr/Even/;
+    my $odd = $even->complementary_type;
+    is $odd->display_name, '~__ANON__';
 
     my $Even = store(Even => $even);
     is $Even->display_name, 'Even';
+    is $Even->complementary_type->display_name, '~Even';
 
     my $exception = dies { $Even->(1) };
     is $exception->type->name, 'Even';
