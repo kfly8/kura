@@ -109,7 +109,7 @@ sub _copy_typetiny {
     my $types = do { no warnings 'once'; \%Moo::HandleMoose::TYPE_MAP };
     my $entry = delete $types->{ overload::StrVal($copy) };
     bless $copy, ref $type;
-    $types->{ overload::StrVal($copy) } = $entry if $entry;
+    $types->{ overload::StrVal($copy) } = $entry;
 
     # A coercion usually refers to its type, but it can refer to another one, or to none.
     my $coercion = $copy->{coercion};
