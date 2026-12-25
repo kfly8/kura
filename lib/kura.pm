@@ -111,9 +111,9 @@ sub _copy_typetiny {
     bless $copy, ref $type;
     $types->{ overload::StrVal($copy) } = $entry if $entry;
 
-    # A coercion usually refers to its type, but it does not have to.
+    # A coercion usually refers to its type, but it can refer to another one, or to none.
     my $coercion = $copy->{coercion};
-    if ($coercion && $coercion->has_type_constraint) {
+    if ($coercion && Scalar::Util::refaddr($coercion->type_constraint // \0) == Scalar::Util::refaddr($type)) {
         my %args = %$coercion;
         delete @args{qw(_overload_coderef compiled_coercion moose_coercion)};
         $copy->{coercion} = (ref $coercion)->new(%args, type_constraint => $copy);

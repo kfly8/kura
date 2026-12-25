@@ -60,11 +60,13 @@ subtest 'A recursive type referring to itself weakly' => sub {
     ok !$nested->check([1, [{}]]);
 };
 
-subtest 'A coercion without a type' => sub {
-    my $coercion = Type::Coercion->new(type_coercion_map => [ Str, sub { length $_ } ]);
-    my $length   = Type::Tiny->new(parent => Int, coercion => $coercion);
-    is $length->coerce('123'), 3;
-    is store(Length => $length)->coerce('123'), 3;
+subtest 'A coercion referring to another type, or to none' => sub {
+    for my $args ([], [ type_constraint => Int ]) {
+        my $coercion = Type::Coercion->new(@$args, type_coercion_map => [ Str, sub { length $_ } ]);
+        my $length   = Type::Tiny->new(parent => Str, coercion => $coercion);
+        is $length->coerce('abc'), 3;
+        is store(Length => $length)->coerce('abc'), 3;
+    }
 };
 
 subtest 'The copy has its own coercion' => sub {
