@@ -1,6 +1,7 @@
 Revision history for Perl extension kura
 
 {{$NEXT}}
+    - Versions are now like v1.2.3, and released by GitHub Actions with an attestation of where they come from
     - Require Perl 5.24 or later
     - Name a copy of an anonymous Type::Tiny object instead of the object itself, which can be shared, such as StrLength[1, 255]
     - Do not change the hash reference given as a constraint

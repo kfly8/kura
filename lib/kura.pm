@@ -2,7 +2,7 @@ package kura;
 use strict;
 use warnings;
 
-our $VERSION = "0.10";
+our $VERSION = "v0.100.0";
 
 use Carp ();
 use overload ();
