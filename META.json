@@ -43,7 +43,7 @@
       "runtime" : {
          "requires" : {
             "Sub::Util" : "1.40",
-            "perl" : "5.016000"
+            "perl" : "5.024"
          }
       },
       "test" : {
