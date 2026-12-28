@@ -9,4 +9,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   mutation:
-    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@7a43eaa10996e573ddb956e39f7f48acc649cc84 # try
+    uses: kfly8/cpan-workflows/.github/workflows/mutation.yml@31417a952db907d83639664711e0c73923052e2b # try
+    with:
+      modules: Data::Checks Type::Tiny Moose Mouse Moo Specio MooseX::Types Exporter::Tiny Valiant Poz Data::Validator
