@@ -33,11 +33,11 @@ subtest 'Test `kura` features' => sub {
     };
 
     subtest 'A package which uses `kura` needs no file of its own' => sub {
-        package InlinePackage {
+        package Inline::Package {
             use kura Inline => MyConstraint->new;
         }
 
-        ok lives { require InlinePackage }, 'it counts as loaded' or note $@;
+        ok lives { require Inline::Package }, 'it counts as loaded' or note $@;
     };
 };
 
