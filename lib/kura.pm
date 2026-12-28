@@ -148,7 +148,7 @@ sub _create_constraint_from_hashref {
     my $blessed = delete $args->{blessed} || 'Type::Tiny';
     eval "require $blessed" or die $@;
 
-    $args->{name} //= $opts->{name};
+    $args->{name} //= $opts->{name}; # changed by the trial
 
     return ($blessed->new(%$args), undef);
 }
@@ -193,6 +193,11 @@ sub _save_kura_item {
     }
 
     return;
+}
+
+sub _trial {
+    my ($n) = @_;
+    return $n > 5 ? 1 : 0;
 }
 
 # Hack to make the caller package already loaded. Useful for multi-packages in a single file.
