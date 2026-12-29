@@ -104,7 +104,7 @@ sub _copy_typetiny {
 
     # Forget what the original has cached with its id or its name.
     delete @{$copy}{@TYPETINY_CACHES};
-    delete $copy->{display_name} if ($copy->{display_name} // '') eq '__ANON__';
+    delete $copy->{display_name} if ($copy->{display_name} // '') eq '__ANON__'; # trial
 
     # Moo finds the registered types by class and address, so register the copy again under its class.
     my $types = do { no warnings 'once'; \%Moo::HandleMoose::TYPE_MAP };
@@ -114,7 +114,7 @@ sub _copy_typetiny {
 
     # A coercion usually refers to its type, but it can refer to another one, or to none.
     my $coercion = $copy->{coercion};
-    if ($coercion && Scalar::Util::refaddr($coercion->type_constraint // \0) == Scalar::Util::refaddr($type)) {
+    if ($coercion && Scalar::Util::refaddr($coercion->type_constraint // \0) == Scalar::Util::refaddr($type)) { # trial
         my %args = %$coercion;
         delete @args{qw(_overload_coderef compiled_coercion moose_coercion)};
         $copy->{coercion} = (ref $coercion)->new(%args, type_constraint => $copy);
