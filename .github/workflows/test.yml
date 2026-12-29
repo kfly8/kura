@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   test:
-    uses: kfly8/cpan-workflows/.github/workflows/test.yml@3f7b4dbc5acbcf60030ec7d9c7e18e1cb2761056
+    uses: kfly8/cpan-workflows/.github/workflows/test.yml@52861af5aaf270caaafbbf5aaa6b7a90fbe33ba2
     with:
       coverage: true
       integration-modules: Data::Checks Type::Tiny Moose Mouse Moo Specio MooseX::Types Exporter::Tiny Valiant Poz Data::Validator
